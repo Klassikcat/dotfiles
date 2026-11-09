@@ -48,7 +48,7 @@ ${SCRIPTSDIR}/WallustSwww.sh
 sleep 0.2
 
 # reload swaync
-swaync-client --reload-config
+pgrep -x swaync >/dev/null && swaync-client --reload-config
 
 # Relaunching rainbow borders if the script exists
 sleep 1

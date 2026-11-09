@@ -53,9 +53,7 @@ kill_desktop_processes() {
 signal_desktop_processes
 
 
-# Set swww options (will only start daemon if needed for static wallpapers)
-swww="swww img --resize crop"
-effect="--transition-bezier .43,1.19,1,.4 --transition-fps 60 --transition-type grow --transition-pos 0.925,0.977 --transition-duration 2"
+# Wallpaper is owned by Noctalia (noctalia msg wallpaper-set); swww removed
 
 # Check if a theme was specified as argument
 if [ "$1" = "light" ]; then
@@ -119,6 +117,7 @@ set_waybar_style() {
 
 # Call the function after determining the mode
 set_waybar_style "$next_mode"
+noctalia msg theme-mode-set "${next_mode,,}" >/dev/null 2>&1 || true
 notify_user "$next_mode"
 
 
@@ -168,8 +167,8 @@ if [ "$next_mode" = "Dark" ]; then
     # Use live wallpaper for Dark mode
     live_wallpaper="$HOME/Videos/LiveWallpaper/yuuka-eating-blue-archive-moewalls-com.mp4"
     if [ -f "$live_wallpaper" ]; then
-        # Kill existing mpvpaper instances and swww to avoid conflicts
-        killall mpvpaper swww-daemon 2>/dev/null
+        # Kill existing mpvpaper instances to avoid conflicts
+        killall mpvpaper 2>/dev/null
         sleep 0.5
         # Start mpvpaper via hyprctl to ensure proper Wayland context
         hyprctl dispatch "hl.dsp.exec_cmd([[mpvpaper '*' -o 'no-audio --loop --keepaspect --panscan=1.0 --hwdec=auto --scale=bilinear --vd-lavc-dr=no --video-reversal-buffer=100M --demuxer-max-bytes=50M --demuxer-max-back-bytes=10M' '$live_wallpaper']])"
@@ -180,7 +179,7 @@ if [ "$next_mode" = "Dark" ]; then
         # Fallback to static wallpaper if video not found
         killall mpvpaper 2>/dev/null
         next_wallpaper="$HOME/Pictures/wallpapers/Dynamic-Wallpapers/Dark/Screenshot from 2025-11-04 21-19-01.png"
-        $swww "${next_wallpaper}" $effect
+        noctalia msg wallpaper-set "${next_wallpaper}" >/dev/null 2>&1 || true
         # Update lock screen wallpaper
         mkdir -p "$HOME/.config/hypr/wallpaper_effects"
         cp -f "$next_wallpaper" "$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"
@@ -189,8 +188,8 @@ else
     # Use live wallpaper for Light mode
     live_wallpaper="$HOME/Videos/LiveWallpaper/hayase-yuuka-sportswear-blue-archive-wallpaperwaifu-com.mp4"
     if [ -f "$live_wallpaper" ]; then
-        # Kill existing mpvpaper instances and swww to avoid conflicts
-        killall mpvpaper swww-daemon 2>/dev/null
+        # Kill existing mpvpaper instances to avoid conflicts
+        killall mpvpaper 2>/dev/null
         sleep 0.5
         # Start mpvpaper via hyprctl to ensure proper Wayland context
         hyprctl dispatch "hl.dsp.exec_cmd([[mpvpaper '*' -o 'no-audio --loop --keepaspect --panscan=1.0 --hwdec=auto --scale=bilinear --vd-lavc-dr=no --video-reversal-buffer=100M --demuxer-max-bytes=50M --demuxer-max-back-bytes=10M' '$live_wallpaper']])"
@@ -201,8 +200,8 @@ else
         # Fallback to static wallpaper if video not found
         killall mpvpaper 2>/dev/null
         next_wallpaper="$HOME/Pictures/wallpapers/Dynamic-Wallpapers/Light/wallpaper48.png"
-        # Update wallpaper using swww command
-        $swww "${next_wallpaper}" $effect
+        # Update wallpaper via Noctalia
+        noctalia msg wallpaper-set "${next_wallpaper}" >/dev/null 2>&1 || true
         # Update lock screen wallpaper
         mkdir -p "$HOME/.config/hypr/wallpaper_effects"
         cp -f "$next_wallpaper" "$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"
@@ -326,11 +325,9 @@ update_theme_mode
 
 # Only run WallustSwww.sh if using static wallpaper (live_wallpaper file doesn't exist)
 if [ "$next_mode" = "Dark" ] && [ ! -f "$HOME/Videos/LiveWallpaper/yuuka-eating-blue-archive-moewalls-com.mp4" ]; then
-    swww query || swww-daemon --format xrgb
-    ${SCRIPTSDIR}/WallustSwww.sh
+    ${SCRIPTSDIR}/WallustSwww.sh "${next_wallpaper:-}"
 elif [ "$next_mode" = "Light" ] && [ ! -f "$HOME/Videos/LiveWallpaper/hayase-yuuka-sportswear-blue-archive-wallpaperwaifu-com.mp4" ]; then
-    swww query || swww-daemon --format xrgb
-    ${SCRIPTSDIR}/WallustSwww.sh
+    ${SCRIPTSDIR}/WallustSwww.sh "${next_wallpaper:-}"
 fi
 
 sleep 2

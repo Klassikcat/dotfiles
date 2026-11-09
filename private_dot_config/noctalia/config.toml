@@ -1,0 +1,112 @@
+# Noctalia: bar + notifications + launcher + wallpaper. lock=hyprlock, idle=hypridle.
+# Bar mirrors waybar "[TOP] Default - Shared" + "[Win11] Acrylic" styles.
+
+[theme]
+source = "custom"
+custom_palette = "Win11Acrylic"
+mode = "auto"   # light/dark by [location] sunrise/sunset; `toggle-theme light|dark` pins, `toggle-theme auto` restores
+sync_color_scheme = false
+
+[theme.templates]
+enable_builtin_templates = false
+enable_community_templates = false
+
+[shell]
+font_family = "Noto Sans"
+setup_wizard_enabled = false
+time_format = "{:%a %d | %H:%M}"
+
+[wallpaper]
+enabled = true   # Noctalia owns the wallpaper (replaced swww); toggle-theme sets it
+fill_mode = "crop"
+transition = ["fade"]
+transition_duration = 800.0
+
+[lockscreen]
+enabled = false
+lock_before_suspend = false
+
+[desktop_widgets]
+enabled = false
+
+[dock]
+enabled = false
+
+[weather]
+enabled = false
+
+[idle.behavior.lock]
+enabled = false
+[idle.behavior.screen-off]
+enabled = false
+[idle.behavior.lock-and-suspend]
+enabled = false
+
+[notification]
+position = "top_center"
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "top"
+thickness = 36
+background_opacity = 0.6
+compositor_blur = true
+margin_ends = 0
+margin_edge = 0
+margin_opposite_edge = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+capsule = false
+border_width = 0.0
+shadow = false
+reserve_space = true
+padding = 10
+widget_spacing = 10
+font_weight = 500
+start = ["taskbar"]
+center = []
+end = ["volume", "sep", "network", "bluetooth", "tray", "sep", "ram", "sep", "cpu", "sep", "battery", "sep", "clock", "sep", "notifications", "sep", "session"]
+
+# waybar "custom/separator#line" equivalent
+[widget.sep]
+type = "text"
+text = "|"
+color = "on_surface_variant"
+
+[shell.panel]
+control_center_position = "top_right"   # notification center at right edge (end/right are ignored)
+
+# waybar-like workspace numbers instead of pills
+[widget.workspaces]
+type = "workspaces"
+style = "focus_hint"
+
+[widget.taskbar]
+type = "taskbar"
+group_by_workspace = true
+inactive_opacity = 0.4
+
+# Shared sunrise/sunset schedule for theme auto + night light (Seoul; was heliocron's LAT/LON)
+[location]
+auto_locate = false
+latitude = 37.56
+longitude = 126.97
+
+# Replaces hyprsunset Midnight (4500K); follows [location] sunset->sunrise. SUPER+N = force toggle.
+[nightlight]
+enabled = true
+temperature_night = 4500
+
+[hooks]
+# Apply the rest of the desktop (GTK/Qt/kitty/ghostty/rofi/wallpaper...) on light<->dark.
+theme_mode_changed = [
+  "$HOME/.local/bin/toggle-theme \"$NOCTALIA_THEME_MODE\" system",
+  "[ \"$NOCTALIA_THEME_MODE\" = light ] && $HOME/.local/bin/brightness 100 || true",
+]
+started = "$HOME/.local/bin/hyprland-theme-init.sh"

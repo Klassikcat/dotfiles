@@ -3,11 +3,11 @@
 
 @import '../../.config/waybar/wallust/colors-waybar.css';
 
-@define-color noti-border-color rgba(72, 73, 82, 0.35);
-@define-color noti-bg rgba(254, 255, 255, 0.92);
-@define-color noti-bg-alt rgba(245, 246, 248, 0.92);
-@define-color noti-bg-hover rgba(238, 240, 243, 0.95);
-@define-color text-color rgb(0, 0, 0);
+@define-color noti-border-color rgba(255, 255, 255, 0.25);
+@define-color noti-bg rgba(18, 18, 20, 0.92);
+@define-color noti-bg-alt rgba(30, 31, 35, 0.92);
+@define-color noti-bg-hover rgba(48, 50, 56, 0.95);
+@define-color text-color rgb(242, 242, 245);
 
 * {
     font-family: "JetBrains Mono Nerd Font";

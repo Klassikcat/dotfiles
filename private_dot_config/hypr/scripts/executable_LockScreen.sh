@@ -2,4 +2,4 @@
 # /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
 
 # For Hyprlock
-pidof hyprlock || hyprlock
+pidof hyprlock || "$HOME/.local/bin/hyprlock-guard"

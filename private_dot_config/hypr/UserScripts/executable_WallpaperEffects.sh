@@ -45,7 +45,7 @@ declare -A effects=(
 
 # Function to apply no effects
 no-effects() {
-    swww img -o "$focused_monitor" "$wallpaper_current" $SWWW_PARAMS &&
+    noctalia msg wallpaper-set "$focused_monitor" "$wallpaper_current" &&
     wait $!
     wallust run "$wallpaper_current" -s &&
     wait $!
@@ -83,7 +83,7 @@ main() {
             done
 
             sleep 1
-            swww img -o "$focused_monitor" "$wallpaper_output" $SWWW_PARAMS &
+            noctalia msg wallpaper-set "$focused_monitor" "$wallpaper_output" &
 
             sleep 2
   

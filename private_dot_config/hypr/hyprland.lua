@@ -108,13 +108,12 @@ hl.env("AQ_NO_MODIFIERS", "1")
 hl.on("hyprland.start", function()
     for _, cmd in ipairs({
         hypr .. "/initial-boot.sh",
-        "swww-daemon --format xrgb",
+        -- swww-daemon replaced by Noctalia wallpaper (noctalia.service)
         scriptsDir .. "/SwwwMonitorRestore.sh",
         "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE GTK_IM_MODULE QT_IM_MODULE XMODIFIERS INPUT_METHOD SDL_IM_MODULE GLFW_IM_MODULE MOZ_ENABLE_WAYLAND",
         "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE GTK_IM_MODULE QT_IM_MODULE XMODIFIERS INPUT_METHOD SDL_IM_MODULE GLFW_IM_MODULE MOZ_ENABLE_WAYLAND",
         "systemctl --user start hyprland-session.target",
         scriptsDir .. "/AutoRotate.sh",
-        "systemctl --user start hyprland-theme@sunrise-light.service hyprland-theme@sunset-dark.service",
         scriptsDir .. "/Dropterminal.sh kitty &",
         scriptsDir .. "/Polkit.sh",
         "nm-applet --indicator",
@@ -125,7 +124,6 @@ hl.on("hyprland.start", function()
         "wl-paste --type image --watch cliphist store",
         "fcitx5 -d",
         "systemctl --user start hypridle.service",
-        "$HOME/.local/bin/hyprland-theme-init.sh",
         "$HOME/.local/bin/brightness-init.sh",
     }) do
         hl.exec_cmd(cmd)
@@ -315,7 +313,7 @@ bind(M .. "Q", hl.dsp.window.close())
 exec(M .. "SHIFT + Q", scriptsDir .. "/KillActiveProcess.sh")
 exec(M .. "L", scriptsDir .. "/LockScreen.sh")
 exec("CTRL + ALT + P", scriptsDir .. "/Wlogout.sh")
-exec(M .. "SHIFT + N", "swaync-client -t -sw")
+exec(M .. "SHIFT + N", "noctalia msg panel-toggle control-center notifications")
 exec(M .. "SHIFT + E", scriptsDir .. "/Kool_Quick_Settings.sh")
 
 bind(M .. "CTRL + D", hl.dsp.layout("removemaster"))
@@ -421,7 +419,7 @@ exec(M .. "CTRL + R", scriptsDir .. "/RofiThemeSelector.sh")
 exec(M .. "CTRL + SHIFT + R", "pkill rofi || true && " .. scriptsDir .. "/RofiThemeSelector-modified.sh")
 bind(M .. "SHIFT + F", hl.dsp.window.fullscreen())
 bind(M .. "CTRL + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-exec(M .. "SPACE", "pkill rofi || true && rofi -dpi 115 -show drun -modi drun,filebrowser,run,window")
+exec(M .. "SPACE", scriptsDir .. "/noctalia-launcher.sh")
 exec(M .. "SHIFT + Return", "ghostty")
 exec("mouse:274", "bash " .. UserScripts .. "/MiddlePan.sh down", { ignore_mods = true })
 exec("mouse:274", "bash " .. UserScripts .. "/MiddlePan.sh up", { ignore_mods = true, release = true })
@@ -435,11 +433,11 @@ end
 bind(M .. "ALT + mouse_down", zoom(2.0))
 bind(M .. "ALT + mouse_up", zoom(0.5))
 
-exec(M .. "CTRL + ALT + B", "pkill -SIGUSR1 waybar")
-exec(M .. "F1", "pkill -SIGUSR1 waybar")
+exec(M .. "CTRL + ALT + B", "noctalia msg bar-toggle")
+exec(M .. "F1", "noctalia msg bar-toggle")
 exec(M .. "CTRL + B", scriptsDir .. "/WaybarStyles.sh")
 exec(M .. "ALT + B", scriptsDir .. "/WaybarLayout.sh")
-exec(M .. "N", scriptsDir .. "/Hyprsunset.sh toggle")
+exec(M .. "N", "noctalia msg nightlight-force-toggle")
 exec(M .. "SHIFT + M", UserScripts .. "/RofiBeats.sh")
 exec(M .. "ALT + P", UserScripts .. "/WallpaperSelect.sh")
 exec("CTRL + ALT + W", UserScripts .. "/WallpaperRandom.sh")
@@ -555,6 +553,7 @@ rule({ title = "^(ROG Control)$" }, { center = true })
 rule({ title = "^(Keybindings)$" }, { center = true })
 rule({ class = "^(pavucontrol|org.pulseaudio.pavucontrol|com.saivert.pwvucontrol)$" }, { center = true })
 rule({ class = "^([Ff]erdium)$" }, { center = true, float = true, size = size(0.6, 0.7) })
+rule({ class = "^(mixmusic)$", title = "^(MixMusic mini player)$" }, { float = true })
 rule({ class = ".*" }, { idle_inhibit = "fullscreen" })
 
 rule({ tag = "wallpaper" }, { float = true, center = true, size = size(0.7, 0.7) })

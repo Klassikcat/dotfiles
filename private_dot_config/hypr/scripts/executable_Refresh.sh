@@ -53,8 +53,8 @@ done
 
 # reload swaync without killing/restarting it
 sleep 0.5
-swaync-client --reload-css >/dev/null 2>&1 || true
-swaync-client --reload-config >/dev/null 2>&1 || true
+pgrep -x swaync >/dev/null && { swaync-client --reload-css >/dev/null 2>&1 || true; }
+pgrep -x swaync >/dev/null && { swaync-client --reload-config >/dev/null 2>&1 || true; }
 
 # Relaunching rainbow borders if the script exists
 sleep 1

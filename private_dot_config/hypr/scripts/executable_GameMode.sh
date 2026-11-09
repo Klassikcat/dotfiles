@@ -14,11 +14,11 @@ if [ "$HYPRGAMEMODE" = true ] || [ "$HYPRGAMEMODE" = 1 ] ; then
         general = { gaps_in = 0, gaps_out = 0, border_size = 1 },
     })'
     hyprctl eval 'hl.window_rule({ match = { class = ".*" }, opacity = "1 override 1 override 1 override" })'
-    swww kill 
+    noctalia msg config-set wallpaper.enabled false
     notify-send -e -u low -i "$notif" " Gamemode:" " enabled"
     exit
 else
-	swww-daemon --format xrgb && swww img "$HOME/.config/rofi/.current_wallpaper" &
+	noctalia msg config-set wallpaper.enabled true &
 	sleep 0.1
 	${SCRIPTSDIR}/WallustSwww.sh
 	sleep 0.5

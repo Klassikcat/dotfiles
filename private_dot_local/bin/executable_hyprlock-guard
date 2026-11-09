@@ -1,0 +1,28 @@
+#!/bin/bash
+# Relaunch hyprlock if it crashes (it aborts when the last monitor disappears on undock).
+# Crash signals only: a clean unlock, a config error or a deliberate kill must not relaunch.
+# Hyprland keeps the session locked meanwhile (misc:allow_session_lock_restore must be true).
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/hyprlock-guard.lock"
+flock -n 9 || exit 0
+
+compositor=$(pidof Hyprland)
+crashes=0
+while :; do
+    SECONDS=0
+    hyprlock 9>&-
+    rc=$?
+    case $rc in
+        134 | 139) ;; # SIGABRT, SIGSEGV
+        *) exit "$rc" ;;
+    esac
+    # Compositor died too: its session lock is gone, so don't lock the next login.
+    [ "$(pidof Hyprland)" = "$compositor" ] || exit "$rc"
+    ((SECONDS >= 60)) && crashes=0
+    # Monitors can flap for a while during undock, so allow several quick crashes.
+    if ((++crashes > 10)); then
+        logger -t hyprlock-guard "giving up after $crashes crashes in a row"
+        exit "$rc"
+    fi
+    logger -t hyprlock-guard "hyprlock crashed (exit $rc), relaunching (#$crashes)"
+    sleep "${HYPRLOCK_GUARD_DELAY:-2}"
+done

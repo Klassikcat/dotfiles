@@ -173,12 +173,11 @@ apply_image_wallpaper() {
 
   kill_wallpaper_for_image
 
-  if ! pgrep -x "swww-daemon" >/dev/null; then
-    echo "Starting swww-daemon..."
-    swww-daemon --format xrgb &
+  if false; then  # swww-daemon replaced by Noctalia wallpaper
+    :
   fi
 
-  swww img -o "$focused_monitor" "$image_path" $SWWW_PARAMS
+  noctalia msg wallpaper-set "$focused_monitor" "$image_path"
 
   # Run additional scripts (pass the image path to avoid cache race conditions)
   "$SCRIPTSDIR/WallustSwww.sh" "$image_path"

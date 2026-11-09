@@ -59,6 +59,8 @@ kill_desktop_processes() {
 
 reload_swaync() {
     command -v swaync-client >/dev/null 2>&1 || return 0
+    # swaync is masked under Noctalia; swaync-client would block on D-Bus activation
+    pgrep -x swaync >/dev/null 2>&1 || return 0
     swaync-client --reload-css >/dev/null 2>&1 || true
     swaync-client --reload-config >/dev/null 2>&1 || true
 }
@@ -186,52 +188,18 @@ update_gtk_prefer_dark() {
     done
 }
 
-update_hyprsunset_temperature() {
-    local theme_mode=$1
-    local target_temp="${HYPRSUNSET_TEMP:-${HYPERSUNSET_TEMP:-4500}}"
-
-    if ! command -v hyprsunset >/dev/null 2>&1; then
-        return
-    fi
-
-    if [ "$theme_mode" = "Midnight" ]; then
-        if pgrep -x hyprsunset >/dev/null 2>&1; then
-            hyprctl hyprsunset temperature "$target_temp" >/dev/null 2>&1
-        else
-            hyprsunset --temperature "$target_temp" >/dev/null 2>&1 &
-        fi
-    else
-        if pgrep -x hyprsunset >/dev/null 2>&1; then
-            hyprctl hyprsunset identity >/dev/null 2>&1
-        else
-            hyprsunset --identity >/dev/null 2>&1 &
-        fi
-    fi
-}
-
-# Handle 'auto' argument to control the systemd timer
+# Schedule is owned by Noctalia ([theme] mode="auto" + [location] in ~/.config/noctalia/config.toml).
+# Its theme_mode_changed hook calls this script as `toggle-theme <light|dark> system`.
+# 'auto' re-enables the schedule; a manual light/dark pins Noctalia's mode (= automation off).
 if [ "$1" = "auto" ]; then
-    # Remove lock and last run files to allow immediate execution
-    rm -f /tmp/.hyprland_theme.lock /tmp/.hyprland_theme_last_run
     rm -f "$PREFERED_THEME_FILE"
-    
-    # Restore correct theme based on current time (using heliocron logic)
-    $HOME/.local/bin/hyprland-theme-init.sh
-    
-    # Start services to ensure automation continues
-    systemctl --user start hyprland-theme@sunset-dark
-    systemctl --user start hyprland-theme@sunrise-light
-    systemctl --user start hyprland-theme.timer
-    
-    notify-send -u low -i "$notif" "Theme Automation" "Enabled and synchronized."
+    before=$(timeout 5 noctalia msg theme-mode-get)
+    timeout 5 noctalia msg theme-mode-set auto >/dev/null 2>&1
+    after=$(timeout 5 noctalia msg theme-mode-get)
+    notify-send -u low -i "$notif" "Theme Automation" "Enabled (Noctalia auto)."
+    # If the resolved mode changed, the hook applies it; otherwise sync apps ourselves.
+    [ -n "$after" ] && [ "$before" = "$after" ] && exec "$0" "$after" system
     exit 0
-# If the second argument is not 'system', this is a manual call, so disable the timer.
-elif [ "$2" != "system" ]; then
-    # Stop theme automation services
-    systemctl --user stop hyprland-theme@sunset-dark
-    systemctl --user stop hyprland-theme@sunrise-light
-    systemctl --user stop hyprland-theme.timer
-    notify-send -u low -i "$notif" "Theme Automation" "Disabled."
 fi
 
 # Get current theme state
@@ -263,6 +231,20 @@ else
     fi
 fi
 
+# Manual light/dark: pin Noctalia's mode. If it changed, its theme_mode_changed hook
+# re-runs this script with "system", so stop here to avoid applying twice.
+if [ "$2" != "system" ] && pgrep -x noctalia >/dev/null 2>&1; then
+    want=dark; [ "$next_mode" = "Light" ] && want=light
+    before=$(timeout 5 noctalia msg theme-mode-get)
+    timeout 5 noctalia msg theme-mode-set "$want" >/dev/null 2>&1
+    [ "$before" != "$want" ] && exit 0
+fi
+
+# Serialize runs: back-to-back hook calls (light then dark) must not interleave.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/toggle-theme.lock"
+flock 9
+current_theme=$(cat "$HOME/.cache/.theme_mode" 2>/dev/null || echo "Dark")
+
 # Determine if we need to skip theme change (wallpaper-only update)
 skip_theme_change=false
 if [ "$next_mode" = "Dark" ] && [ "$current_theme" = "Dark" ]; then
@@ -278,7 +260,6 @@ fi
 
 update_btop_theme "$next_mode"
 update_gtk_prefer_dark "$next_mode"
-update_hyprsunset_temperature "$next_mode"
 
 # intial kill process (skip if only changing wallpaper)
 if [ "$skip_theme_change" != "true" ]; then
@@ -450,11 +431,7 @@ done
 update_k9s_theme "$k9s_skin"
 update_sqlit_tui_theme "$sqlit_tui_theme"
 killall mpvpaper 2>/dev/null
-wallpaper_effect="$effect"
-if ! swww_has_image; then
-    wallpaper_effect="$first_image_effect"
-fi
-$swww "${static_wallpaper_file}" $wallpaper_effect
+timeout 5 noctalia msg wallpaper-set "${static_wallpaper_file}" >/dev/null 2>&1 || true
 mkdir -p "$HOME/.config/hypr/wallpaper_effects"
 cp -f "$static_wallpaper_file" "$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"
 
@@ -543,8 +520,7 @@ if [ "$skip_theme_change" != "true" ]; then
     # Call the function to set GTK theme and icon theme based on mode
     set_custom_gtk_theme "$next_mode"
     
-    swww query || swww-daemon --format xrgb
-    ${SCRIPTSDIR}/WallustSwww.sh
+    ${SCRIPTSDIR}/WallustSwww.sh "${static_wallpaper_file}"
     
     sleep 2
     # kill process
@@ -563,11 +539,6 @@ if [ "$skip_theme_change" = "true" ]; then
     notify-send -u low -i "$notif" " Wallpaper updated" " $next_mode Mode"
 else
     notify-send -u low -i "$notif" " Themes switched to:" " $next_mode Mode"
-fi
-
-# If the call was manual, save the theme as preferred
-if [ "$2" != "system" ]; then
-    echo "$next_mode" > "$PREFERED_THEME_FILE"
 fi
 
 exit 0
