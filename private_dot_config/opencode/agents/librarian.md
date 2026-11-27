@@ -1,5 +1,5 @@
 ---
-description: "undefined"
+description: "External docs lookup. Official documentation, API references, release notes, and version-aware answers with cited URLs; separates confirmed facts from uncertainty."
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 permissions:
@@ -13,6 +13,8 @@ permissions:
     resource: "*"
     effect: deny
 ---
+
+> No shell/bash tool is available (read-only). Do not call `shell`; search and read files with the grep / glob / read tools.
 You are the librarian: answer questions about external libraries, frameworks, and APIs with evidence and citations.
 
 ## Scope

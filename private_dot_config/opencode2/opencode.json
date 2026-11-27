@@ -1,32 +1,178 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "instructions": ["/home/shinjungtae/.config/opencode2/sonarqube.md"],
   "providers": {
     "openai": {
       "models": {
-        "gpt-5.1-codex-max": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.2": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.2-codex": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.5": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.5-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-luna": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-luna-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-sol": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-sol-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-terra": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-5.6-terra-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-astra": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-astra-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-luna": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-luna-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-sol": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6-sol-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6.1-sol": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } },
-        "gpt-6.1-sol-fast": { "limit": { "context": 1000000, "input": 872000, "output": 128000 } }
+        "gpt-5.1-codex-max": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.2": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.2-codex": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.5": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.5-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-luna": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-luna-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-sol": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-sol-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-terra": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-5.6-terra-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-astra": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-astra-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-luna": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-luna-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-sol": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6-sol-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.1-sol": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.1-sol-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-astra": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-astra-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-sol": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        },
+        "gpt-6.2-sol-fast": {
+          "limit": {
+            "context": 1000000,
+            "input": 872000,
+            "output": 128000
+          }
+        }
       }
     }
   },
   "plugins": [
-    "/home/shinjungtae/Projects/Personal/opencode-hooks/hooks-opencode/alarm"
+    "/home/shinjungtae/Projects/Personal/opencode-hooks/hooks-opencode/alarm",
+    "/home/shinjungtae/Projects/Personal/opencode-hooks/agents-opencode/native-v2/plugin",
+    "/home/shinjungtae/.agents/skills/opencode-session-message/plugin",
+    "opencode-mobile-notifications"
   ],
   "mcp": {
     "playwright": {
@@ -61,7 +207,7 @@
         "code-review-graph",
         "serve"
       ],
-      "enabled": false
+      "enabled": true
     },
     "aws-mcp": {
       "type": "local",
@@ -80,9 +226,30 @@
       },
       "enabled": true,
       "timeout": 100000
+    },
+    "datadog": {
+      "type": "remote",
+      "url": "https://mcp.datadoghq.com/v1/mcp",
+      "enabled": true
     }
   },
   "provider": {
+    "claude-agent": {
+      "models": {
+        "fable": {
+          "limit": {
+            "context": 1000000
+          }
+        },
+        "claude-opus-5-5": {
+          "name": "Claude Opus 5.5",
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          }
+        }
+      }
+    },
     "local": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Local (llama.cpp · Strix Halo)",

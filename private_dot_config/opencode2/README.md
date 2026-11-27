@@ -22,26 +22,58 @@ up as `cli-before-profile-link.json.backup`.
 | Terminal plugin list | Existing V1 configuration | `~/.config/opencode2/cli.json` |
 
 V2 includes the context-collection plugin (`explore`, `librarian`,
-`multimodal-looker`) plus native Ponytail and WakaTime integrations.
+`multimodal-looker`) plus the native WakaTime integration.
 Add future V2 plugins to this profile.
 
-## Ponytail + WakaTime (native V2 ports)
+## Shared test/build queue
 
-Validated on `opencode2 0.0.0-beta-19289`. These are default-export
-`{ id, setup(ctx) }` plugins, not V1 hook objects. Local files auto-load;
+All local sessions and worktrees share one FIFO. Submit one command in the
+worktree where it should run. The foreground call waits for its turn and then
+for the process to exit, forwarding its output and returning its exit code.
+Set `~/.config/opencode2/verify-concurrency.json` to a single positive JSON
+integer (`1` by default; e.g. `2` for two jobs). FIFO applies to starting jobs,
+not finishing them. The queue reads the limit before starting each job; lowering
+it does not interrupt jobs already running. Invalid values block new starts.
+Each running job is pinned to its own block of 8 vCPUs (CPU affinity, inherited
+by child processes; `CPUS_PER_COMMAND` in `bin/verify-queue`), so node's test
+runner and Go size their workers to 8 instead of every core. Two jobs take
+disjoint blocks (vCPUs 0-7 and 8-15 on a 32-vCPU machine).
+
+```bash
+~/.config/opencode2/bin/verify-queue go test ./...
+~/.config/opencode2/bin/verify-queue pnpm run build
+```
+
+In V2 set the shell tool's `workdir` and use `background: true` to let the
+session continue while the job waits and runs. OpenCode sends the output and
+exit status to the submitting session in its native completion notification.
+Wait for that notification before relying on the result; do not poll. Use
+`background: false` if you want to block, and never append `&`. The V2
+`verify-queue` plugin sets `timeout: 0` for recognized submissions in either mode
+and rejects common direct test/build invocations.
+V1 shares the `AGENTS.md` rule and the same runner, but not the V2 guard.
+The guard is not a shell sandbox: aliases, nested scripts, and unrecognized
+shell syntax still rely on the shared rule.
+
+`bin/verify-commands.json` lists the accepted entrypoints. Only use test/build
+scripts that terminate; no lint, formatting, installs, deploys, servers, or
+watch mode. For repo-specific entrypoints, confirm what they run before adding
+an explicit prefix. The runner executes one argv array, not a shell string.
+State lives in `~/.local/state/opencode2/verify-queue/`; there is no daemon.
+Do not delete that directory while jobs may be queued or running.
+
+Verify the queue and guard with:
+
+```bash
+~/.config/opencode2/bin/verify-queue node --test ~/.config/opencode2/tests/verify-queue.test.mjs
+```
+
+## WakaTime (native V2 port)
+
+Validated on `opencode2 0.0.0-beta-19289`. This is a default-export
+`{ id, setup(ctx) }` plugin, not V1 hook objects. Local files auto-load;
 no package-list entry or V1 config change is required.
 
-- `plugins/ponytail-v2.js`: injects instructions on `session.hook("context")`.
-  Default is **full**. `/ponytail lite|full|ultra|review|off` changes the mode;
-  `/ponytail status` checks it. Switching costs no model call and takes effect
-  on the next generation, including subagents. State is profile-wide, shared
-  across V2 sessions, in this directory's `.ponytail-active`, independent of V1.
-  `/ponytail-review`, `-help`, `-gain`, `-debt`, and `-audit` submit the upstream
-  command prompts. All six upstream skills are registered too.
-- `vendor/ponytail-4.9.0/`: pinned upstream instruction builder, config helper,
-  commands, skills and MIT license. Copied locally so cache cleanup or an npm
-  update cannot break the port. Upstream default-mode environment/config
-  resolution is retained when the V2 state file is absent.
 - `plugins/wakatime-v2.js`: observes successful native `tool.hook("execute.after")`
   calls for read/write/edit/patch, including nested calls. Resolves relative
   paths against the V2 working directory, uses native file diffs for line
@@ -65,17 +97,16 @@ Verification:
 ```bash
 node --test ~/.config/opencode2/tests/integrations.test.mjs
 opencode2 plugin list
-opencode2 api GET /api/plugin  # both IDs should have state.status = active
+opencode2 api GET /api/plugin  # WakaTime should have state.status = active
 ```
 
-Checked: unit tests, real V2 plugin/command/skill registration, native mode
-switches on an isolated test server, and a real WakaTime CLI heartbeat (exit 0).
+Checked: unit tests, real V2 plugin registration and a real WakaTime CLI heartbeat (exit 0).
 The unit tests mock model callbacks and CLI transport; no paid model generation
 was used for verification. Node syntax checks and the final changed-file LSP
 diagnostics sweep passed; this is a standalone JS profile, not a typed SDK project.
 
 The running service hot-loads these files. If an existing TUI does not refresh
-its slash-command list, reopen it. To disable a port, move its `.js` file outside
+its slash-command list, reopen it. To disable the port, move its `.js` file outside
 `plugins/`; there is no V1 configuration to roll back. Review compatibility
 after future V2 beta upgrades.
 

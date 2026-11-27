@@ -3,60 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import ponytail from '../plugins/ponytail-v2.js';
 import wakatime from '../plugins/wakatime-v2.js';
 
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'opencode2-integrations-'));
-
-test('Ponytail native commands, skills, independent state and per-turn system context', async () => {
-  const directory = temporary();
-  try {
-    const statePath = path.join(directory, '.ponytail-active');
-    const commands = new Map();
-    const skills = [];
-    const notices = [];
-    const prompts = [];
-    let transform;
-    await ponytail.setup({
-      options: { statePath },
-      session: {
-        hook: async (name, callback) => { assert.equal(name, 'context'); transform = callback; },
-        synthetic: async (notice) => notices.push(notice),
-        prompt: async (prompt) => prompts.push(prompt),
-      },
-      command: { transform: async (edit) => edit({ add: (item) => commands.set(item.name, item) }) },
-      skill: { transform: async (edit) => edit({ add: (item) => {
-        // OpenCode 2.0.16 Skill.Info rejects legacy location/slash fields.
-        for (const key of ['id', 'name', 'path', 'content']) assert.equal(typeof item[key], 'string', `Skill.Info.${key}`);
-        const allowed = new Set(['id', 'name', 'description', 'autoinvoke', 'path', 'content']);
-        for (const key of Object.keys(item)) assert.ok(allowed.has(key), `Unsupported Skill.Info field: ${key}`);
-        skills.push(item);
-      } }) },
-    });
-    assert.equal(commands.size, 6);
-    assert.equal(skills.length, 6);
-    assert.ok(skills.every((skill) => fs.existsSync(skill.path) && skill.content.length > 0));
-    for (const mode of ['lite', 'full', 'ultra', 'review', 'off']) {
-      await commands.get('ponytail').execute({ sessionID: 'test', prompt: { text: mode } });
-      assert.equal(fs.readFileSync(statePath, 'utf8'), mode);
-      const event = { system: [{ type: 'text', text: 'original' }] };
-      transform(event);
-      assert.equal(event.system[0].text, 'original');
-      assert.equal(event.system.length, mode === 'off' ? 1 : 2);
-      if (mode !== 'off') assert.match(event.system[1].text, new RegExp(`level: ${mode}`));
-    }
-    await commands.get('ponytail').execute({ sessionID: 'test', prompt: { text: 'status' } });
-    assert.equal(notices.at(-1).text, 'Ponytail: off');
-    assert.ok(notices.every((notice) => notice.resume === false));
-    await assert.rejects(commands.get('ponytail').execute({ prompt: { text: 'invalid' } }), /Usage/);
-    assert.equal(fs.readFileSync(statePath, 'utf8'), 'off');
-    await commands.get('ponytail-review').execute({ sessionID: 'test', prompt: { text: '$& literal argument', files: [] }, delivery: 'steer' });
-    assert.equal(prompts[0].sessionID, 'test');
-    assert.equal(prompts[0].delivery, 'steer');
-    assert.ok(prompts[0].text.includes('$& literal argument'));
-    assert.equal(fs.readFileSync(statePath, 'utf8'), 'off');
-  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
-});
 
 async function tracker(directory, cli) {
   let callback;

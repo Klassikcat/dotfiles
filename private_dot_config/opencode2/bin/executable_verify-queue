@@ -1,0 +1,119 @@
+#!/usr/bin/python3
+"""Run one allowlisted test/build command in the workstation's FIFO queue."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+def tickets(state):
+    return sorted((item for item in state.glob("*.ticket") if item.stem.isdecimal()),
+                  key=lambda item: int(item.stem))
+
+
+# Each running command gets its own block of this many vCPUs (CPU affinity, inherited by every child process): node's
+# test runner (os.availableParallelism) and Go (runtime.NumCPU, GOMAXPROCS, go test -p) size their workers from it.
+CPUS_PER_COMMAND = 8
+BLOCK_PREFIX = b"cpus="
+
+
+def cpu_blocks():
+    cpus = sorted(os.sched_getaffinity(0))
+    return [cpus[i:i + CPUS_PER_COMMAND] for i in range(0, len(cpus), CPUS_PER_COMMAND)]
+
+
+def queue_status(state):
+    # The caller holds the gate. An unlocked ticket has exited or been cancelled.
+    running, first, last, blocks = 0, None, 0, set()
+    for item in tickets(state):
+        with item.open("rb") as ticket:
+            try:
+                fcntl.flock(ticket, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                last = int(item.stem)
+                content = ticket.read()
+                if content:
+                    running += 1
+                    if content.startswith(BLOCK_PREFIX) and content[len(BLOCK_PREFIX):].isdigit():
+                        blocks.add(int(content[len(BLOCK_PREFIX):]))
+                elif first is None:
+                    first = item
+            else:
+                item.unlink()
+    return running, first, last, blocks
+
+
+def concurrency(config):
+    try:
+        value = json.loads(config.read_text())
+    except FileNotFoundError:
+        return 1
+    except ValueError:
+        value = None
+    if type(value) is not int or value < 1:
+        raise ValueError(f"{config} must contain a positive integer")
+    return value
+
+
+def run(argv, state, config):
+    concurrency(config)
+    state.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with (state / "gate").open("ab") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        _, _, last, _ = queue_status(state)
+        item = state / f"{last + 1}.ticket"
+        with item.open("xb") as ticket:
+            fcntl.flock(ticket, fcntl.LOCK_EX)
+            fcntl.flock(gate, fcntl.LOCK_UN)
+            print(f"[verify-queue #{item.stem}] queued", file=sys.stderr, flush=True)
+            while True:
+                fcntl.flock(gate, fcntl.LOCK_EX)
+                running, first, _, used = queue_status(state)
+                if first == item and running < concurrency(config):
+                    blocks = cpu_blocks()
+                    # The first block no running command holds; more slots than blocks share them round-robin.
+                    block = next((i for i in range(len(blocks)) if i not in used), running % len(blocks))
+                    cpus = blocks[block]
+                    ticket.write(BLOCK_PREFIX + str(block).encode())
+                    ticket.flush()
+                    # The command inherits the lock so losing its waiter cannot
+                    # release the slot while the command is still alive.
+                    proc = subprocess.Popen(argv, pass_fds=(ticket.fileno(),),
+                                            preexec_fn=lambda: os.sched_setaffinity(0, cpus))
+                    fcntl.flock(gate, fcntl.LOCK_UN)
+                    print(f"[verify-queue #{item.stem}] running on CPUs {cpus[0]}-{cpus[-1]}", file=sys.stderr, flush=True)
+                    with proc:
+                        code = proc.wait()
+                    return code if code >= 0 else 128 - code
+                fcntl.flock(gate, fcntl.LOCK_UN)
+                time.sleep(0.15)
+
+
+def main(argv):
+    prefixes = json.loads(Path(__file__).with_name("verify-commands.json").read_text())
+    if not any(argv[:len(prefix)] == prefix for prefix in prefixes) or any(
+        arg.split("=", 1)[0] in {"-w", "--watch", "--watchAll", "--watch-all", "--watchFiles"}
+        for arg in argv
+    ):
+        print("verify-queue: only allowlisted foreground test/build commands are accepted; see ~/.config/opencode2/README.md", file=sys.stderr)
+        return 2
+    try:
+        home = Path.home()
+        return run(argv, home / ".local/state/opencode2/verify-queue",
+                   home / ".config/opencode2/verify-concurrency.json")
+    except ValueError as error:
+        print(f"verify-queue: {error}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        return 130
+    except OSError as error:
+        print(f"verify-queue: {error}", file=sys.stderr)
+        return 127 if isinstance(error, FileNotFoundError) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
