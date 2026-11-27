@@ -8,11 +8,15 @@ import { Plugin } from "@opencode/plugin/tui"
 // as just its number or title initial (OpenCode clamps the width to 5..72).
 const COLLAPSED = 5
 const EXPANDED = 44
+// After the active tab changes, expanded tabs stay this long before collapsing.
 const COLLAPSE_AFTER_MS = 1100
 // OpenCode reloads layout.json 50 ms after the last change to it, so frames closer
 // than that would be merged into one jump.
 const FRAME_MS = 70
 const FRAMES = 6
+// Default key; override with keybinds["local.tab-autocollapse.toggle"] in cli.json.
+const TOGGLE_ID = "local.tab-autocollapse.toggle"
+const TOGGLE_KEY = "<leader>tab"
 
 export default Plugin.define({
   id: "local.tab-autocollapse",
@@ -51,8 +55,36 @@ export default Plugin.define({
       }, FRAME_MS)
     }
 
+    let open = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    const expand = () => {
+      open = true
+      clearTimeout(timer)
+      clearInterval(frames)
+      setWidth(EXPANDED)
+    }
+    const collapse = () => {
+      open = false
+      clearTimeout(timer)
+      animateTo(COLLAPSED)
+    }
+
     setWidth(COLLAPSED)
+
+    context.keymap.layer(() => ({
+      mode: "global",
+      commands: [
+        {
+          id: TOGGLE_ID,
+          title: "Toggle vertical tabs",
+          group: "Session",
+          bind: TOGGLE_KEY,
+          palette: true,
+          run: () => (open ? collapse() : expand()),
+        },
+      ],
+      bindings: [TOGGLE_ID],
+    }))
 
     const dispose = createRoot((dispose) => {
       // OpenCode's active tab is the root of the open session, so entering or leaving
@@ -65,11 +97,9 @@ export default Plugin.define({
         on(
           activeTab,
           (sessionID) => {
-            if (!sessionID) return
-            clearInterval(frames)
-            setWidth(EXPANDED)
+            if (!sessionID || !open) return
             clearTimeout(timer)
-            timer = setTimeout(() => animateTo(COLLAPSED), COLLAPSE_AFTER_MS)
+            timer = setTimeout(collapse, COLLAPSE_AFTER_MS)
           },
           { defer: true },
         ),
