@@ -1,0 +1,48 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": ["./tui-plugins/hunk-review", "./tui-plugins/tab-autocollapse"],
+  "theme": {
+    "name": "github"
+  },
+  "diffs": {
+    "view": "auto",
+    "single": false,
+    "wrap": "word"
+  },
+  "animations": true,
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": true,
+    "thinking": "show",
+    "verbosity": "high",
+    "image_preview": true,
+    "permissions": "autoaccept",
+    "submit_scroll": "bottom",
+    "grouping": "auto"
+  },
+  "tabs": {
+    "layout": "vertical",
+    "indicators": "status",
+    "mode": "auto",
+    "scope": "cwd"
+  },
+  "attention": {
+    "sound": true,
+    "notifications": true,
+    "volume": 0.4
+  },
+  "terminal": {
+    "title": false,
+    "copy": "select"
+  },
+  "prompt": {
+    "image_preview": true
+  },
+  "debug": {
+    "devtools": false
+  },
+  "experimental": {
+    "new-designs": true,
+    "client-mcp": true
+  }
+}
