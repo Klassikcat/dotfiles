@@ -16,7 +16,7 @@ const FRAME_MS = 70
 const FRAMES = 6
 // Default key; override with keybinds["local.tab-autocollapse.toggle"] in cli.json.
 const TOGGLE_ID = "local.tab-autocollapse.toggle"
-const TOGGLE_KEY = "<leader>tab"
+const TOGGLE_KEY = "<leader>t"
 
 export default Plugin.define({
   id: "local.tab-autocollapse",

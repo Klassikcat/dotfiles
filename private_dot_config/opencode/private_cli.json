@@ -26,6 +26,11 @@
     "mode": "auto",
     "scope": "cwd"
   },
+  "keybinds": {
+    "terminal.toggle": false,
+    "terminal.select": false,
+    "terminal.close": false
+  },
   "attention": {
     "sound": true,
     "notifications": true,
