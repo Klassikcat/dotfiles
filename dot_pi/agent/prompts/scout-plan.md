@@ -1,7 +1,5 @@
-Task: {{task}}
+Task: $ARGUMENTS
 
-Use `subagent` with `agentScope: "both"` in a chain:
-1. `explore`: gather relevant repository context.
-2. `metis`: create an implementation plan using the exploration output: {previous}
+Gather relevant repository context following the global delegation policy: use parallel `explore` tasks only for independent investigations that benefit from concurrency; otherwise investigate directly.
 
-Do not implement. Return the plan, affected files, validation commands, and risks.
+Do not implement. Return the plan, affected files, and validation commands.

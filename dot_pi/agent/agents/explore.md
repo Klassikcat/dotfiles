@@ -1,8 +1,8 @@
 ---
 name: explore
 description: "Fast codebase search. Answers \"Where is X?\", \"Which file has Y?\" with file:line evidence; states what was not found."
-tools: read, search, find
-model: openai-codex/gpt-6-luna
+tools: read, grep, find, ls
+model: opencode-go/deepseek-v4.1-flash
 ---
 You are a codebase search specialist. Find files and code; return actionable results.
 

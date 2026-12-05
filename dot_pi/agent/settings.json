@@ -1,17 +1,26 @@
 {
-  "lastChangelogVersion": "1.4.0",
-  "defaultProvider": "openai",
-  "defaultModel": "gpt-6.1-sol",
+  "lastChangelogVersion": "1.8.0",
+  "defaultProvider": "claude-bridge",
+  "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "medium",
   "theme": "atom-one-light/atom-one-dark",
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "packages": [
     "npm:pi-wakatime",
     "npm:@spences10/pi-lsp",
     "git:https://github.com/hasit/pi-community-themes",
     "npm:@dietrichgebert/ponytail",
-    "npm:remote-pi"
+    "npm:remote-pi",
+    "npm:@celljs/ta-agents@4.34.0",
+    "npm:pi-claude-bridge"
   ],
+  "agents": {
+    "claude-code": {
+      "permissions": "ask"
+    },
+    "codebuddy-code": false,
+    "codex": false
+  },
   "terminal": {
     "showTerminalProgress": true,
     "imageWidthCells": 120
@@ -22,5 +31,15 @@
   "enableInstallTelemetry": true,
   "deviceId": "f552f3e9-c9fe-4c1f-990f-c92d75fb82d0",
   "tuiMode": "fullscreen",
-  "steeringMode": "one-at-a-time"
+  "steeringMode": "one-at-a-time",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@spences10/pi-lsp\",\"scope\":\"user\"}": "0.1.0"
+  },
+  "compaction": {
+    "modelOverrides": {
+      "claude-bridge/claude-opus-5-5": {
+        "reserveTokens": 100000
+      }
+    }
+  }
 }

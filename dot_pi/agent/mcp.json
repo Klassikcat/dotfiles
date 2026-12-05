@@ -8,6 +8,11 @@
       ],
       "exposure": "deferred",
       "description": "Wikiwiki resource requests and provisioning agent tasks; human approvals must be performed by the user."
+    },
+    "datadog": {
+      "url": "https://mcp.datadoghq.com/v1/mcp",
+      "exposure": "deferred",
+      "description": "Datadog logs, metrics, traces, monitors, dashboards, incidents (read-only org policy)."
     }
   }
 }

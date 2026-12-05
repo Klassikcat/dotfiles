@@ -225,6 +225,18 @@ node_modules/**
 /.pi/agent/npm
 /.pi/agent/npm/**
 
+# Pi MCP/OAuth tokens, session maps, bridge creds, crash/log state, and *.bak snapshots
+/.pi/agent/mcp-auth.json
+/.pi/agent/antigravity-sessions.json
+/.pi/agent/claude-bridge
+/.pi/agent/claude-bridge/**
+/.pi/agent/crashes.json
+/.pi/agent/*.log
+/.pi/agent/*.bak*
+/.pi/agent/agents/.native-v2-manifest.json
+/.pi/pi-acp
+/.pi/pi-acp/**
+
 # oh-my-opencode (omo) runtime state — only ~/.omo/omo.jsonc is managed
 /.omo/boulder.json
 /.omo/codegraph

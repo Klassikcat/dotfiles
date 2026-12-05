@@ -99,7 +99,7 @@ export default function planGraph(pi) {
 				const hint = verdict.hint ? ` — ${verdict.hint}` : "";
 				return { block: true, reason: `[plan_graph] delegation blocked: ${verdict.error}${hint}` };
 			}
-			store.markInFlight(SESSION, verdict.task.id);
+			if (verdict.task) store.markInFlight(SESSION, verdict.task.id);
 		}
 		return undefined;
 	});

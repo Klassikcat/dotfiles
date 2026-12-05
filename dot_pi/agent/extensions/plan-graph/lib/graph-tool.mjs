@@ -155,13 +155,8 @@ export class GraphStore {
       return { ok: false, error: "subagent sessions cannot delegate", hint: "report back to the parent instead" };
     }
     const st = this.state(sessionID);
-    if (!st) {
-      return {
-        ok: false,
-        error: "no plan graph registered for this session",
-        hint: "call plan_graph define with the task DAG before delegating",
-      };
-    }
+    // Opt-in: sessions that never defined a graph delegate freely.
+    if (!st) return { ok: true, task: null };
     const agent = input.agent;
     if (st.parentAgent === "prometheus" && agent === "builder") {
       return {

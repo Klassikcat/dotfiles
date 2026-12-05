@@ -1,15 +1,5 @@
-You are the orchestrator for a high-risk planning session.
+Plan a high-risk change: $ARGUMENTS
 
-Task: {{task}}
-
-Use `subagent` with `agentScope: "both"`.
-
-Flow:
-1. `explore`: gather compressed repository context.
-2. Run parallel advisors:
-   - `metis`: propose the primary plan.
-   - `oracle`: analyze architecture/tradeoffs and failure modes.
-   - `momus`: attack the plan and surface risks.
-3. Synthesize a final plan with decision drivers, alternatives considered, acceptance criteria, and verification strategy.
+Gather context following the global delegation policy. Draft a plan with decision drivers, alternatives, acceptance criteria, and verification steps. Ask `reviewer` for an independent, read-only review and address verified blockers.
 
 Do not implement unless the user explicitly asks to continue to execution.
