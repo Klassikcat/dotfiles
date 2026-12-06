@@ -129,6 +129,8 @@ node_modules/**
 /.config/hypr/monitors.conf
 # lazy.nvim rewrites commits/branches as plugins update
 /.config/nvim/lazy-lock.json
+# nvim local secrets (e.g. OPENROUTER_API_KEY for minuet)
+/.config/nvim/.env
 
 # Claude Code volatile runtime state and caches
 /.claude/.session-stats.json
